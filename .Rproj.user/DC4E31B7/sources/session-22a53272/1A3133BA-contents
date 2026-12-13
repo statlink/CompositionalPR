@@ -1,0 +1,4 @@
+areg2 <- function(y, x, a, xnew = NULL, ncores = 1) {
+  CompositionalSR::alfa.reg2(y, x, a, xnew, ncores)
+}
+

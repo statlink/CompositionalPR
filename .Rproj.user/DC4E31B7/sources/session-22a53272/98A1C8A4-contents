@@ -1,0 +1,21 @@
+theta.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
+
+  ## Kullback-Leibler divergence of the fitted compositions for a given alpha
+  reg2 <- function(a, y, x, X) {
+    be <- theta.reg(y, x, a)$be
+    est <- cbind( 1, exp(X %*% be) )
+    est <- est / rowSums(est)
+    sum(y * log(y / est), na.rm = TRUE)
+  }
+
+  X <- model.matrix( ~., data.frame(x) )
+  if ( min(y) == 0 )  a <- c(0.001, 1)   ## y^a / a (or log y) is undefined at zero for a <= 0
+
+  runtime <- proc.time()
+  a <- optimize(reg2, a, y = y, x = x, X = X)$minimum
+  runtime <- proc.time() - runtime
+  res <- CompositionalPR::theta.reg(y = y, x = x, a = a, xnew = xnew)
+  res$runtime <- res$runtime + runtime
+  res$alfa <- a
+  res
+}

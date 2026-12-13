@@ -1,0 +1,13 @@
+Package: CompositionalPR
+Type: Package
+Title: Regression Models for Compositional Data Using Power Transformations
+Version: 1.0
+Date: 2026-11-24
+Authors@R: person("Michail", "Tsagris", role = c("aut", "cre"), email = "mtsagris@uoc.gr")
+Author: Michail Tsagris [aut, cre]
+Maintainer: Michail Tsagris <mtsagris@uoc.gr>
+Depends: R (>= 4.0)
+Imports: Compositional, CompositionalSR, graphics, minpack.lm, parallel, rangen, Rfast, stats
+Suggests: Rfast2
+Description: Regression models with compositional responses using power--transformations. The relevant papers are : Tsagris M. and Pantazis Y. (2026) <doi:10.48550/arXiv.2510.12663>, Greenacre M. (2024) <doi:10.1007/s11634-024-00600-x>, Clarotto L., Allard D. and Menafoglio A. (2022) <doi:10.1016/j.spasta.2021.100570>, Tsagris M. (2015) <https://soche.cl/chjs/volumes/06/02/Tsagris(2015).pdf>, Tsagris M.T., Preston S. and Wood A.T.A. (2011) <doi:10.48550/arXiv.1106.1451>, Greenacre M. (2009) <doi:10.1016/j.csda.2008.09.001>.  
+License: GPL (>= 2)

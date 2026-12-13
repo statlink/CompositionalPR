@@ -1,0 +1,29 @@
+theta.reg2 <- function(y, x, a, xnew = NULL, ncores = 1) {
+
+  runtime <- proc.time()
+
+  if ( min(y) == 0 )  a <- a[a > 0]   ## y^a / a (or log y) is undefined at zero for a <= 0
+  la <- length(a)
+
+  ## fit theta.reg() for a single alpha value
+  fit_alpha <- function(i) {
+    mod <- CompositionalPR::theta.reg(y, x, a[i], xnew = xnew)
+    list(be = mod$be, est = mod$est)
+  }
+
+  ## parallel or serial execution
+  if ( ncores > 1 ) {
+    cl <- parallel::makeCluster(ncores)
+    parallel::clusterExport(cl, varlist = c("y", "x", "a", "xnew", "theta.reg", "fit_alpha"),
+                            envir = environment() )
+    parallel::clusterEvalQ(cl, library(minpack.lm) )
+    res <- parallel::parLapply(cl, 1:la, fit_alpha)
+    parallel::stopCluster(cl)
+  } else  res <- lapply(1:la, fit_alpha)
+
+  names(res) <- paste("alfa=", a, sep = "")
+  runtime <- proc.time() - runtime
+  res$runtime <- runtime
+
+  res
+}

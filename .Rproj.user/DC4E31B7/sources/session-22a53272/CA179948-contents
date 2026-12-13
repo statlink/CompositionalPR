@@ -1,0 +1,43 @@
+chi.reg <- function(y, x, a, xnew = NULL, yb = NULL) {
+
+  ## residuals  r = z(y) - z(mu),  stacked column-wise (n*D vector)
+  reg <- function(para, ya, x, a, d) {
+    be <- matrix(para, ncol = d)
+    zz <- cbind( 1, exp(x %*% be) )
+    mu <- zz / rowSums(zz)
+    ma <- chi(mu, a)
+    as.vector(ya - ma)
+  }
+
+  runtime <- proc.time()
+
+  if ( abs(a) <= 1e-5 )  a <- 0
+  if ( is.null(yb) ) {
+    ya <- CompositionalPR::chi(y, a)
+  } else  ya <- yb   ## must be on the same scale: y^a / a (or log(y) for a = 0)
+
+  x <- model.matrix( ~., data.frame(x) )
+  D <- dim(y)[2]
+  d <- D - 1  ## dimensionality of the simplex
+
+  ini <- as.vector( solve(crossprod(x), crossprod(x, ya[, -1]) ) )
+  mod <- minpack.lm::nls.lm(par = ini, fn = reg, ya = ya, x = x, a = a, d = d )
+  be <- matrix(mod$par, ncol = d)
+  dev <- mod$deviance
+
+  runtime <- proc.time() - runtime
+
+  est <- NULL
+  if ( !is.null(xnew) ) {
+    xnew <- as.matrix(xnew)
+    if ( dim(xnew)[1] == 1 )  xnew <- t(xnew)
+    xnew <- model.matrix(~., data.frame(xnew) )
+    est <- cbind( 1, exp(xnew %*% be) )
+    est <- est / Rfast::rowsums(est)
+  }
+
+  rownames(be) <- c("constant", colnames(x)[-1] )
+  colnames(be) <- paste("Y", 2:D, sep = "")
+
+  list(runtime = runtime, be = be, dev = dev, est = est)
+}

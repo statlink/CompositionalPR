@@ -1,0 +1,70 @@
+chi.reg <- function(y, x, a, xnew = NULL, yb = NULL) {
+
+  ## residuals  r = z(y) - z(mu),  stacked column-wise (n*D vector)
+  reg <- function(para, ya, x, a, d) {
+    be <- matrix(para, ncol = d)
+    zz <- cbind( 1, exp(x %*% be) )
+    mu <- zz / rowSums(zz)
+    ma <- chi(mu, a)
+    as.vector(ya - ma)
+  }
+
+  ## Jacobian of the residuals: an (n*D) x (p*d) matrix, d r / d para.
+  ## With mu = closure(mu^a) = softmax(a * eta), mubar = colmeans(mu), c_k = sqrt(D / mubar_k)
+  ## and G_ikj = mu_ik (delta_kj - mu_ij):
+  ##   d z_ik / d beta_lj = c_k * [ G_ikj x_il - mu_ik / (2 n mubar_k) * sum_m G_mkj x_ml ]
+  ## The second term comes from the dependence of the column means on beta.
+  ## For a = 0, mu = 1/D and this is the derivative of clr(mu) - 0.5 * colmeans( clr(mu) ).
+  jac <- function(para, ya, x, a, d) {
+    n <- dim(x)[1]   ;   p <- dim(x)[2]   ;   D <- d + 1
+    be <- matrix(para, ncol = d)
+    eta <- cbind( 0, x %*% be ) * a
+    mu <- exp( eta - Rfast::rowMaxs(eta, value = TRUE) )
+    mu <- mu / Rfast::rowsums(mu)                ## closure of mu^a (equals 1/D when a = 0)
+    mubar <- Rfast::colmeans(mu)
+    cmu <- sqrt(D / mubar)
+    xr <- x[ rep(1:n, D), , drop = FALSE ]       ## x stacked D times
+    idk <- rep(1:D, each = n)
+    w2 <- as.vector( Rfast::eachrow(mu, cmu / (2 * n * mubar), oper = "*") )
+    J <- matrix(0, n * D, p * d)
+    for ( j in 2:D ) {
+      G <- - mu * mu[, j]
+      G[, j] <- G[, j] + mu[, j]                 ## G_ikj = mu_ik (delta_kj - mu_ij)
+      M <- crossprod(G, x)                       ## D x p, row k = sum_m G_mkj x_m
+      Gc <- as.vector( Rfast::eachrow(G, cmu, oper = "*") )
+      J[, (j - 2) * p + 1:p] <- - ( Gc * xr - w2 * M[idk, , drop = FALSE] )
+    }
+    J
+  }
+
+  runtime <- proc.time()
+
+  if ( abs(a) <= 1e-5 )  a <- 0
+  if ( is.null(yb) ) {
+    ya <- CompositionalPR::chi(y, a)
+  } else  ya <- yb   ## must be on the same scale: y^a / a (or log(y) for a = 0)
+
+  x <- model.matrix( ~., data.frame(x) )
+  D <- dim(y)[2]
+  d <- D - 1  ## dimensionality of the simplex
+
+  ini <- as.vector( solve(crossprod(x), crossprod(x, ya[, -1]) ) )
+  mod <- minpack.lm::nls.lm(par = ini, fn = reg, jac = jac, ya = ya, x = x, a = a, d = d)
+  be <- matrix(mod$par, ncol = d)
+  dev <- mod$deviance
+
+  runtime <- proc.time() - runtime
+
+  est <- NULL
+  if ( !is.null(xnew) ) {
+    if ( dim(xnew)[1] == 1 )  xnew <- t(xnew)
+    xnew <- model.matrix(~., data.frame(xnew) )
+    est <- cbind( 1, exp(xnew %*% be) )
+    est <- est / Rfast::rowsums(est)
+  }
+
+  rownames(be) <- c("constant", colnames(x)[-1] )
+  colnames(be) <- paste("Y", 2:D, sep = "")
+
+  list(runtime = runtime, be = be, dev = dev, est = est)
+}

@@ -1,0 +1,111 @@
+\name{theta.reg}
+\alias{theta.reg}
+\alias{theta.reg2}
+\alias{theta.reg3}
+
+\title{
+Regression with compositional data using the \eqn{\theta}-transformation
+}
+
+\description{
+Regression with compositional data using the \eqn{\theta}-transformation.
+}
+
+\usage{
+theta.reg(y, x, a, xnew = NULL, yb = NULL)
+theta.reg2(y, x, a, xnew = NULL, ncores = 1)
+theta.reg3(y, x, a = c(-1, 1), xnew = NULL)
+}
+
+\arguments{
+\item{y}{
+A matrix with the compositional data.
+}
+\item{x}{
+A matrix with the continuous predictor variables or a data frame including categorical predictor
+variables.
+}
+\item{a}{
+The value of the power transformation, it has to be between -1 and 1. If zero values are present it
+has to be greater than 0. If \eqn{\theta=0} the logarithimc transformation is applied and the
+solution exists in a closed form, since it the classical mutivariate regression. For the theta.reg2()
+this should be a vector of \eqn{\theta} values and the function call repeatedly the theta.reg() function.
+For the theta.reg3() function it should be a vector with two values, the endpoints of the
+interval of \eqn{\theta}. This function searches for the optimal vaue of \eqn{\theta} that minimizes
+the Kullback-Leibler between the observed and fitted compositions. Using the \code{\link{optimize}}
+function it searches for the optimal value of \eqn{\theta}. Instead of choosing the value of
+\eqn{\theta} using \code{\link{cv.thetareg}} (that uses cross-validation) one can select it this way.
+}
+\item{xnew}{
+If you have new data use it, otherwise leave it NULL.
+}
+\item{ncores}{
+The number of cores to use for parallel computations.
+}
+\item{yb}{
+If you have already transformed the data using the \eqn{\theta}-transformation with the same
+\eqn{\theta} as given in the argument "a", put it here. Othewrise leave it NULL.
+}
+}
+
+\details{
+The \eqn{\theta}-transformation is applied to the compositional data first and then multivariate
+regression is applied. This involves numerical optimisation. The theta.reg2() function accepts a
+vector with many values of \eqn{\theta}, while the the theta.reg3() function searches for the
+value of \eqn{\theta} that minimizes the Kulback-Leibler divergence between the observed and
+the fitted compositional values. The functions are highly optimized.
+}
+
+\value{
+For the theta.reg() function a list including:
+\item{runtime}{
+The time required by the regression.
+}
+\item{be}{
+The beta coefficients.
+}
+\item{dev}{
+The sum of the squared residuals, as produced by the function \bold{minpack.lm::nls.lm()}.
+}
+\item{est}{
+The fitted values for xnew if xnew is not NULL.
+}
+
+For the theta.reg2() function a list with the time required by all regressions and the
+regression coefficients and the fitted values for each value of \eqn{\theta}.
+
+For the theta.reg3() function a list with the previous elements plus an output "theta",
+the optimal value of \eqn{\theta}.
+}
+
+\references{
+Greenacre M. (2009). Power transformations in correspondence analysis.
+Computational Statistics & Data Analysis, 53(8): 3107-3116.
+
+Tsagris M. and Pantazis Y. (2026). The \eqn{\theta}--regression for compositional data:
+a unified framework for standard, temporal and spatial regression models including compositional predictors.
+https://arxiv.org/pdf/2510.12663
+}
+
+\author{
+Michail Tsagris.
+
+R implementation and documentation: Michail Tsagris \email{mtsagris@uoc.gr}.
+}
+
+%\note{
+%%  ~~further notes~~
+%}
+
+\seealso{
+\code{\link{cv.thetareg}, \link{theta.reg}
+}
+}
+
+\examples{
+y <- as.matrix(iris[, 1:3])
+y <- y / rowSums(y)
+x <- iris[, 4]
+mod <- theta.reg(y, x, 0.2)
+}
+

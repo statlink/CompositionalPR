@@ -1,0 +1,3 @@
+cv.alfareg <- function(y, x, a = seq(0.1, 1, by = 0.1), nfolds = 10, folds = NULL, nc = 1) {
+  CompositionalSR::cv.alfareg(y, x, a, nfolds, folds, nc)
+}

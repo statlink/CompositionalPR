@@ -1,0 +1,3 @@
+areg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
+  CompositionalSR::alfa.reg3(y, x, a, xnew)
+}

@@ -1,0 +1,15 @@
+#useDynLib(pchc, .registration = TRUE)
+
+importFrom("Compositional", makefolds, helm)
+importFrom("CompositionalSR", areg, alfa.reg2, alfa.reg3, cv.alfareg)
+importFrom("graphics", legend, lines, mtext)
+importFrom("minpack.lm", nls.lm)
+importFrom("rangen", Sample)
+importFrom("Rfast", rowsums, rowmeans, Log)
+importFrom("stats", optimize,  model.matrix, quantile)
+
+import("parallel")
+
+exportPattern("^[[:alpha:]]+")
+exportPattern("^[^\\.]")
+
