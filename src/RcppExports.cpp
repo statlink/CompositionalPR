@@ -11,9 +11,9 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
-// reg2c_cpp
-Rcpp::List reg2c_cpp(const int type, const Eigen::Map<Eigen::MatrixXd> y, const Eigen::Map<Eigen::MatrixXd> x, const Eigen::Map<Eigen::MatrixXd> xxinv, const Eigen::Map<Eigen::MatrixXd> ha, const Rcpp::NumericVector a, const Eigen::Map<Eigen::MatrixXd> xnew, const int ncores);
-RcppExport SEXP _CompositionalPR_reg2c_cpp(SEXP typeSEXP, SEXP ySEXP, SEXP xSEXP, SEXP xxinvSEXP, SEXP haSEXP, SEXP aSEXP, SEXP xnewSEXP, SEXP ncoresSEXP) {
+// reg2_cpp
+Rcpp::List reg2_cpp(const int type, const Eigen::Map<Eigen::MatrixXd> y, const Eigen::Map<Eigen::MatrixXd> x, const Eigen::Map<Eigen::MatrixXd> xxinv, const Eigen::Map<Eigen::MatrixXd> ha, const Rcpp::NumericVector a, const Eigen::Map<Eigen::MatrixXd> xnew, const int ncores);
+RcppExport SEXP _CompositionalPR_reg2_cpp(SEXP typeSEXP, SEXP ySEXP, SEXP xSEXP, SEXP xxinvSEXP, SEXP haSEXP, SEXP aSEXP, SEXP xnewSEXP, SEXP ncoresSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -25,13 +25,13 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Rcpp::NumericVector >::type a(aSEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type xnew(xnewSEXP);
     Rcpp::traits::input_parameter< const int >::type ncores(ncoresSEXP);
-    rcpp_result_gen = Rcpp::wrap(reg2c_cpp(type, y, x, xxinv, ha, a, xnew, ncores));
+    rcpp_result_gen = Rcpp::wrap(reg2_cpp(type, y, x, xxinv, ha, a, xnew, ncores));
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_CompositionalPR_reg2c_cpp", (DL_FUNC) &_CompositionalPR_reg2c_cpp, 8},
+    {"_CompositionalPR_reg2_cpp", (DL_FUNC) &_CompositionalPR_reg2_cpp, 8},
     {NULL, NULL, 0}
 };
 

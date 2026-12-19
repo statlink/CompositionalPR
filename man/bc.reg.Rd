@@ -1,6 +1,6 @@
 \name{bc.reg}
 \alias{bc.reg}
-\alias{bc.reg2c}
+\alias{bc.reg2}
 \alias{bc.reg3}
 
 \title{
@@ -13,7 +13,7 @@ Regression with compositional data using the \eqn{\alpha}-transformation.
 
 \usage{
 bc.reg(y, x, a, xnew = NULL, yb = NULL)
-bc.reg2c(y, x, a, xnew = NULL, ncores = 1)
+bc.reg2(y, x, a, xnew = NULL, ncores = 1)
 bc.reg3(y, x, a = c(-1, 1), xnew = NULL)
 }
 
@@ -28,7 +28,7 @@ variables.
 \item{a}{
 The value of the power transformation, it has to be between -1 and 1. If zero values are present it
 has to be greater than 0. If \eqn{\alpha=0} the logarithimc transformation is applied and the
-solution exists in a closed form, since it the classical mutivariate regression. For the bc.reg2c()
+solution exists in a closed form, since it the classical mutivariate regression. For the bc.reg2()
 this should be a vector of \eqn{\alpha} values and the function call repeatedly the bc.reg() function.
 For the bc.reg3() function it should be a vector with two values, the endpoints of the
 interval of \eqn{\alpha}. This function searches for the optimal vaue of \eqn{\alpha} that minimizes
@@ -51,12 +51,12 @@ If you have already transformed the data using the \eqn{\alpha}-transformation w
 
 \details{
 The \eqn{\alpha}-transformation is applied to the compositional data first and then multivariate
-regression is applied. This involves numerical optimisation. The bc.reg2c() function accepts a
+regression is applied. This involves numerical optimisation. The bc.reg2() function accepts a
 vector with many values of \eqn{\alpha}, while the the bc.reg3() function searches for the
 value of \eqn{\alpha} that minimizes the Kulback-Leibler divergence between the observed and
 the fitted compositional values. The functions are highly optimized.
 
-The bc.reg2c() function is written in C++ and uses the Levenberg-Marquardt algorithm of the Eigen library.
+The bc.reg2() function is written in C++ and uses the Levenberg-Marquardt algorithm of the Eigen library.
 }
 
 \value{
@@ -74,7 +74,7 @@ The sum of the squared residuals, as produced by the function \bold{minpack.lm::
 The fitted values for xnew if xnew is not NULL.
 }
 
-For the bc.reg2c() function a list with the time required by all regressions and, for each value of
+For the bc.reg2() function a list with the time required by all regressions and, for each value of
 \eqn{\alpha}, a list with the regression coefficients ("be"), the fitted values for xnew ("est", NULL if
 xnew is NULL) and the sum of the squared residuals ("dev").
 
@@ -86,7 +86,7 @@ the optimal value of \eqn{\alpha}, and the minimum KLD, "kld.
 Greenacre M. (2009). Power transformations in correspondence analysis.
 Computational Statistics & Data Analysis, 53(8): 3107-3116.
 
-Tsagris M. and Pantazis Y. (2026). The \eqn{\alpha}--regression for compositional data:
+Tsagris M., Alharbi N., Alenazi A. and Pantazis Y. (2026). The \eqn{\alpha}--regression for compositional data:
 a unified framework for standard, temporal and spatial regression models including compositional predictors.
 https://arxiv.org/pdf/2510.12663
 }
@@ -111,6 +111,6 @@ y <- as.matrix(iris[, 1:3])
 y <- y / rowSums(y)
 x <- iris[, 4]
 mod <- bc.reg(y, x, 0.2)
-mod2 <- bc.reg2c(y, x, c(0.2, 0.5, 1))
+mod2 <- bc.reg2(y, x, c(0.2, 0.5, 1))
 }
 

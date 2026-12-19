@@ -1,6 +1,6 @@
-## Internal function behind alfa.reg2c(), ait.reg2c(), bc.reg2c() and chi.reg2c()
+## Internal function behind alfa.reg2(), ait.reg2(), bc.reg2() and chi.reg2()
 ## type: 0 = alfa, 1 = ait, 2 = bc, 3 = chi
-.reg2c <- function(y, x, a, xnew = NULL, ncores = 1, type) {
+.reg2 <- function(y, x, a, xnew = NULL, ncores = 1, type) {
 
   if ( min(y) == 0 )  a <- a[a > 0]   ## the transformations are undefined at zero for a <= 0
   if ( length(a) == 0 )  stop("With zero values in y, at least one value of a must be positive.")
@@ -29,7 +29,7 @@
 
   Y <- as.matrix(y)
   storage.mode(Y) <- "double"
-  mod <- .reg2c_cpp(type, Y, x, xxinv, Compositional::helm(D), as.double(ai), xn, as.integer(ncores) )
+  mod <- .reg2_cpp(type, Y, x, xxinv, Compositional::helm(D), as.double(ai), xn, as.integer(ncores) )
   info <- sapply(mod, function(m) m$info)
   if ( any(info == -10) )  stop("Non-finite starting values. Check y and x.")
   if ( any(info == -11) )  stop("The C++ code failed, possibly because of insufficient memory.")

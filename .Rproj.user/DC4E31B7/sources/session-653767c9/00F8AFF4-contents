@@ -29,7 +29,7 @@ Michail Tsagris <mtsagris@uoc.gr>.
 }
 
 \references{
-Tsagris M. and Pantazis Y. (2026). The \eqn{\alpha}--regression for compositional data:
+Tsagris M., Alharbi N., Alenazi A. and Pantazis Y. (2026). The \eqn{\alpha}--regression for compositional data:
 a unified framework for standard, temporal and spatial regression models including compositional predictors.
 https://arxiv.org/pdf/2510.12663
 
@@ -62,6 +62,7 @@ Greenacre, M. (2009). Power transformations in correspondence analysis.
 Computational Statistics & Data Analysis, 53(8): 3107-3116.
 
 Aitchison J. (1986). The statistical analysis of compositional data. Chapman & Hall.
+
 }
 
 

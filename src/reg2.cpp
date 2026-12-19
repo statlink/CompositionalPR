@@ -1,4 +1,4 @@
-// C++ engine of alfa.reg2c(), ait.reg2c(), bc.reg2c() and chi.reg2c().
+// C++ engine of alfa.reg2(), ait.reg2(), bc.reg2() and chi.reg2().
 //
 // Each regression minimises || z(y) - z(mu) ||^2, with mu the inverse alr of
 // X %*% B, where z(.) is one of four power transformations.
@@ -267,8 +267,8 @@ static void fit_one(int type, double a, const ArrayXXd &ly, const MatrixXd &tH,
   }
 }
 
-// [[Rcpp::export(".reg2c_cpp")]]
-Rcpp::List reg2c_cpp(const int type, const Eigen::Map<Eigen::MatrixXd> y,
+// [[Rcpp::export(".reg2_cpp")]]
+Rcpp::List reg2_cpp(const int type, const Eigen::Map<Eigen::MatrixXd> y,
                      const Eigen::Map<Eigen::MatrixXd> x, const Eigen::Map<Eigen::MatrixXd> xxinv,
                      const Eigen::Map<Eigen::MatrixXd> ha, const Rcpp::NumericVector a,
                      const Eigen::Map<Eigen::MatrixXd> xnew, const int ncores) {
