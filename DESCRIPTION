@@ -2,7 +2,7 @@ Package: CompositionalPR
 Type: Package
 Title: Regression Models for Compositional Data Using Power Transformations
 Version: 1.0
-Date: 2026-12-02
+Date: 2026-12-19
 Authors@R: person("Michail", "Tsagris", role = c("aut", "cre"), email = "mtsagris@uoc.gr")
 Author: Michail Tsagris [aut, cre]
 Maintainer: Michail Tsagris <mtsagris@uoc.gr>
