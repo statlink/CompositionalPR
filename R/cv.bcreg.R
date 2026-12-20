@@ -1,4 +1,4 @@
-cv.bcreg <- function( y, x, a = seq(0.1, 1, by = 0.1), nfolds = 10, folds = NULL, ncores = 1 ) {
+cv.bcreg <- function( y, x, a = seq(0.1, 1, by = 0.1), nfolds = 10, folds = NULL, nc = 1 ) {
   ## y is the compositional data (dependent variable)
   ## x is the independent variables
   ## a is a range of values of alpha
@@ -21,7 +21,7 @@ cv.bcreg <- function( y, x, a = seq(0.1, 1, by = 0.1), nfolds = 10, folds = NULL
     xtrain <- x[ -folds[[ i ]], , drop = FALSE]
     ytrain <- y[ -folds[[ i ]], , drop = FALSE]
     ## all values of alpha at once, in parallel if nc > 1
-    mod <- CompositionalPR::bc.reg2(ytrain, xtrain, a, xnew = xtest, ncores = ncores)
+    mod <- CompositionalPR::bc.reg2(ytrain, xtrain, a, xnew = xtest, ncores = nc)
     for ( j in 1:la ) {
       yest <- mod[[ j ]]$est
       kl <- ytest * log(ytest / yest)

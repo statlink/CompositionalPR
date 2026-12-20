@@ -32,6 +32,7 @@ ait.reg <- function(y, x, a, xnew = NULL, yb = NULL) {
   runtime <- proc.time()
 
   if ( abs(a) <= 1e-5 )  a <- 0
+  if ( min(y) == 0  &  a <= 0 )  stop("With zero values in y, the value of a must be positive.")
   D <- dim(y)[2]
   d <- D - 1  ## dimensionality of the simplex
   ha <- Compositional::helm(D)
@@ -60,13 +61,17 @@ ait.reg <- function(y, x, a, xnew = NULL, yb = NULL) {
     dev <- sum( ( ya - CompositionalPR::ait(zz / rowSums(zz), 0) )^2 )
 
   } else {
-    ini <- as.vector( solve( crossprod(x), crossprod(x, ya) ) )
+    ## the alr-OLS fit is a good starting value, the OLS of ya on x can overflow when a < 0
+    if ( all(y > 0) ) {
+      ini <- as.vector( solve( crossprod(x), crossprod(x, as.matrix( log(y[, -1] / y[, 1]) ) ) ) )
+    } else  ini <- as.vector( solve( crossprod(x), crossprod(x, ya) ) )
     suppressWarnings({
       mod <- minpack.lm::nls.lm(par = ini, fn = reg, jac = jac, ya = ya, x = x, a = a, d = d, ha = ha,
                                 control = minpack.lm::nls.lm.control(maxiter = 1024) )
     })
     be <- matrix(mod$par, ncol = d)
     dev <- mod$deviance
+    if ( !is.finite(dev) | !(mod$info %in% 1:4) )  warning("The algorithm did not converge for a = ", a, ".")
   }  ## end if (a == 0)
 
   runtime <- proc.time() - runtime

@@ -30,7 +30,7 @@ alfa.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
   }
 
   reg2 <- function(a, y, ha, x, xxinv, d, D, ylogy) {
-    ya <- Compositional::alfa(y, a)$aff
+    ya <- CompositionalPR::alfa(y, a)
     ax <- a * x
     ini <- as.vector( xxinv %*% crossprod(x, ya) )
     suppressWarnings({
@@ -40,16 +40,17 @@ alfa.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
     be <- matrix(mod$par, ncol = d)
     est <- cbind( 1, exp(x %*% be) )
     est <- est/Rfast::rowsums(est)
-    kl <- sum( y * log(est) )
-    kl[is.infinite(kl)] <- NA
-    ylogy - sum(kl, na.rm = TRUE)
+    kl <- sum( ( y * log(est) )[y > 0] )
+    if ( !is.finite(kl) )  kl <-  -1e+100   ## the fit failed, so this alpha must not be selected
+    ylogy - kl
   }
 
   x <- model.matrix(y ~., data.frame(x) )
   D <- dim(y)[2]
   d <- D - 1  ## dimensionality of the simplex
   ha <- t( Compositional::helm(D) )
-  if ( min(y) == 0 )  a <- c(0.0001, 1)
+  if ( min(y) == 0 ) a <- c(0.0001, a[2])
+
   ha <- t( Compositional::helm(D) )
   xxinv <- solve( crossprod(x) )
   ylogy <- sum( y * log(y), na.rm = TRUE )   ## constant part of the KL, computed once
@@ -59,7 +60,7 @@ alfa.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
   a <- opt$minimum
   kld <- opt$objective
   runtime <- proc.time() - runtime
-  res <- CompositionalPR::alfa.reg(y = y, x = x[, -1], a = a, xnew = xnew)
+  res <- CompositionalPR::alfa.reg(y = y, x = x[, -1, drop = FALSE], a = a, xnew = xnew)
   res$runtime <- res$runtime + runtime
   res$alfa <- a
   res$kld <- kld

@@ -229,24 +229,27 @@ static void fit_one(int type, double a, const ArrayXXd &ly, const MatrixXd &tH,
     ArrayXXd lz = ly;
     transf(type, a, lz, tH, Map<MatrixXd>(ya.data(), n, q));
 
-    res.be = xxinv * (X.transpose() * ya.rightCols(d));
-    VectorXd par = Map<VectorXd>(res.be.data(), p * d);
-    if (!par.allFinite()) { res.info = -10;  return; }
-
-    PowerReg f(X, tH, ya, type, a);
-    int info = solve(f, par, res.dev);
-
-    // The starting values are the OLS of z(y) on x. They can be
-    // extreme (y^a / a with a close to 0, or a < 0 with small components), in which case
-    // the algorithm overflows or stops far from the minimum. If the final sum of squares
-    // is not even as good as that of the OLS on the alr (zero coefficients, if y contains
-    // zeros), then restart from there and keep the best fit.
+    // OLS of the alr on x, or zero coefficients if y contains zeros
     VectorXd par0 = VectorXd::Zero(p * d), r(n * q);
     if (ly.allFinite()) {
       MatrixXd z(n, d);
       for (int k = 0; k < d; ++k)  z.col(k) = (ly.col(k + 1) - ly.col(0)).matrix();
       Map<MatrixXd>(par0.data(), p, d) = xxinv * (X.transpose() * z);
     }
+
+    res.be = xxinv * (X.transpose() * ya.rightCols(d));
+    VectorXd par = Map<VectorXd>(res.be.data(), p * d);
+    if ((type == AIT || type == BC) && ly.allFinite())  par = par0;   // as in ait.reg() and bc.reg()
+    if (!par.allFinite()) { res.info = -10;  return; }
+
+    PowerReg f(X, tH, ya, type, a);
+    int info = solve(f, par, res.dev);
+
+    // The starting values are the OLS of z(y) on x, or of the alr for AIT and BC. The former can be
+    // extreme (y^a / a with a close to 0, or a < 0 with small components), in which case
+    // the algorithm overflows or stops far from the minimum. If the final sum of squares
+    // is not even as good as that of the OLS on the alr (zero coefficients, if y contains
+    // zeros), then restart from there and keep the best fit.
     f(par0, r);
     if (!(res.dev <= r.squaredNorm())) {
       double dev0;

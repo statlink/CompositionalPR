@@ -36,7 +36,9 @@ ait.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
   fit <- function(a, y, x, xxinv, d, ha) {
     if ( abs(a) <= 1e-5 )  a <- 0
     ya <- CompositionalPR::ait(y, a)
-    ini <- as.vector( xxinv %*% crossprod(x, ya) )
+    if ( all(y > 0) ) {   ## the alr-OLS fit is a good starting value
+      ini <- as.vector( xxinv %*% crossprod(x, as.matrix( log(y[, -1] / y[, 1]) ) ) )
+    } else  ini <- as.vector( xxinv %*% crossprod(x, ya) )
     suppressWarnings({
       minpack.lm::nls.lm(par = ini, fn = reg, jac = jac, ya = ya, x = x, a = a, d = d, ha = ha,
                          control = minpack.lm::nls.lm.control(maxiter = 1024) )
@@ -49,9 +51,9 @@ ait.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
     be <- matrix( fit(a, y, x, xxinv, d, ha)$par, ncol = d )
     est <- cbind( 1, exp(x %*% be) )
     est <- est / Rfast::rowsums(est)
-    kl <- sum( y * log(est) )
-    kl[is.infinite(kl)] <- NA
-    ylogy - sum(kl, na.rm = TRUE)
+    kl <- sum( ( y * log(est) )[y > 0] )
+    if ( !is.finite(kl) )  kl <-  -1e+100   ## the fit failed, so this alpha must not be selected
+    ylogy - kl
   }
 
   runtime <- proc.time()
@@ -62,7 +64,7 @@ ait.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
   ha <- Compositional::helm(D)
   xxinv <- solve( crossprod(x) )
   ylogy <- sum( y * log(y), na.rm = TRUE )   ## constant part of the KL, computed once
-  if ( min(y) == 0 )  a <- c(0.0001, 1)   ## y^a / a (or log y) is undefined at zero for a <= 0
+  if ( min(y) == 0 ) a <- c(0.0001, a[2])
 
   if ( is.null( colnames(x) ) ) {
     p <- dim(x)[2] - 1

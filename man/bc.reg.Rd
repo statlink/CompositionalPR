@@ -27,8 +27,7 @@ variables.
 }
 \item{a}{
 The value of the power transformation, it has to be between -1 and 1. If zero values are present it
-has to be greater than 0. If \eqn{\alpha=0} the logarithimc transformation is applied and the
-solution exists in a closed form, since it the classical mutivariate regression. For the bc.reg2()
+has to be greater than 0. If \eqn{\alpha=0} the logarithmic transformation is applied. For the bc.reg2()
 this should be a vector of \eqn{\alpha} values and the function call repeatedly the bc.reg() function.
 For the bc.reg3() function it should be a vector with two values, the endpoints of the
 interval of \eqn{\alpha}. This function searches for the optimal vaue of \eqn{\alpha} that minimizes
@@ -44,8 +43,9 @@ The number of cores to use for parallel computations. These are OpenMP threads, 
 value of \eqn{\alpha}. If OpenMP is not available, the computations are serial.
 }
 \item{yb}{
-If you have already transformed the data using the \eqn{\alpha}-transformation with the same
-\eqn{\alpha} as given in the argument "a", put it here. Othewrise leave it NULL.
+If you have already transformed the data with the same \eqn{\alpha} as given in the argument "a", put
+them here. They must be equal to \code{y^a / a}, or \code{log(y)} if \eqn{\alpha=0}, and not to the output of
+\code{\link{bc}}, which is \code{(y^a - 1) / a}. Otherwise leave it NULL.
 }
 }
 

@@ -32,6 +32,7 @@ bc.reg <- function(y, x, a, xnew = NULL, yb = NULL) {
   runtime <- proc.time()
 
   if ( abs(a) <= 1e-5 )  a <- 0
+  if ( min(y) == 0  &  a <= 0 )  stop("With zero values in y, the value of a must be positive.")
   if ( is.null(yb) ) {
     ya <- if ( a == 0 )  log(y)  else  y^a / a
   } else  ya <- yb   ## must be on the same scale: y^a / a (or log(y) for a = 0)

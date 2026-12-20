@@ -1,0 +1,12 @@
+useDynLib(CompositionalPR, .registration = TRUE)
+
+importFrom("Compositional", makefolds, helm)
+importFrom("graphics", legend, lines, mtext)
+importFrom("minpack.lm", nls.lm, nls.lm.control)
+importFrom("rangen", Sample)
+importFrom("Rcpp", evalCpp)
+importFrom("Rfast", rowsums, rowmeans, Log, eachrow)
+importFrom("stats", optimize,  model.matrix, quantile)
+
+exportPattern("^[[:alpha:]]+")
+

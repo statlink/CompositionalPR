@@ -47,9 +47,9 @@ chi.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
     be <- matrix( fit(a, y, x, xxinv, d)$par, ncol = d )
     est <- cbind( 1, exp(x %*% be) )
     est <- est / Rfast::rowsums(est)
-    kl <- sum( y * log(est) )
-    kl[is.infinite(kl)] <- NA
-    ylogy - sum(kl, na.rm = TRUE)
+    kl <- sum( ( y * log(est) )[y > 0] )
+    if ( !is.finite(kl) )  kl <-  -1e+100   ## the fit failed, so this alpha must not be selected
+    ylogy - kl
   }
 
   n <- dim(x)
@@ -58,7 +58,7 @@ chi.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
   d <- D - 1  ## dimensionality of the simplex
   xxinv <- solve( crossprod(x) )
   ylogy <- sum( y * log(y), na.rm = TRUE )   ## constant part of the KL, computed once
-  if ( min(y) == 0 )  a <- c(0.0001, 1)   ## y^a / a (or log y) is undefined at zero for a <= 0
+  if ( min(y) == 0 ) a <- c(0.0001, a[2])
 
   if ( is.null( colnames(x) ) ) {
     p <- dim(x)[2] - 1
@@ -69,7 +69,7 @@ chi.reg3 <- function(y, x, a = c(-1, 1), xnew = NULL) {
   } else  namy <- colnames(y)[-1]
 
   runtime <- proc.time()
-  opt <- optimize(reg2, a, y = y, x = x, xxinv = xxinv, d = d, ylogy = ylogy)$minimum
+  opt <- optimize(reg2, a, y = y, x = x, xxinv = xxinv, d = d, ylogy = ylogy)
   a <- opt$minimum
   kld <- opt$objective
   mod <- fit(a, y, x, xxinv, d)

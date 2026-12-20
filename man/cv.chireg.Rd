@@ -9,7 +9,7 @@ K-fold cross-validation for the chiPower regression.
 }
 
 \usage{
-cv.chireg(y, x, a = seq(0.1, 1, by = 0.1), nfolds = 10, folds = NULL, ncores = 1)
+cv.chireg(y, x, a = seq(0.1, 1, by = 0.1), nfolds = 10, folds = NULL, nc = 1)
 }
 
 \arguments{
@@ -28,7 +28,7 @@ The number of folds to split the data.
 \item{folds}{
 If you have the list with the folds supply it here. You can also leave it NULL and it will create folds.
 }
-\item{ncores}{
+\item{nc}{
 The number of cores to use. These are OpenMP threads, one per value of \eqn{\alpha}, used inside
 \code{\link{chi.reg2}}, hence more cores than values of \eqn{\alpha} offer no benefit. If OpenMP is
 not available, the computations are serial.
