@@ -8,7 +8,5 @@ importFrom("Rcpp", evalCpp)
 importFrom("Rfast", rowsums, rowmeans, Log, eachrow)
 importFrom("stats", optimize,  model.matrix, quantile)
 
-import("parallel")
-
 exportPattern("^[[:alpha:]]+")
 
