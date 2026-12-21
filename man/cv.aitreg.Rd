@@ -58,8 +58,9 @@ Clarotto L., Allard D. and Menafoglio A. (2022). A new class of
 \eqn{\alpha}-transformations for the spatial analysis of Compositional
 Data. Spatial Statistics, 47.
 
-Tsagris M. and Pantazis Y. (2026). The \eqn{\alpha}--regression for compositional data:
+Tsagris M., Alharbi N., Alenazi A. and Pantazis Y. (2026). The \eqn{\alpha}--regression for compositional data:
 a unified framework for standard, temporal and spatial regression models including compositional predictors.
+Statistics and Computing (Accepted for publication).
 https://arxiv.org/pdf/2510.12663
 }
 

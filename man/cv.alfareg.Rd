@@ -54,7 +54,9 @@ A vector with the minimum Kullback-Leibler divergence and the optimal value of \
 }
 
 \references{
-Tsagris M. and Pantazis Y. (2026). The \eqn{\alpha}--regression for compositional data: a unified framework for standard, temporal and spatial regression models including compositional predictors.
+Tsagris M., Alharbi N., Alenazi A. and Pantazis Y. (2026). The \eqn{\alpha}--regression for compositional data:
+a unified framework for standard, temporal and spatial regression models including compositional predictors.
+Statistics and Computing (Accepted for publication).
 https://arxiv.org/pdf/2510.12663
 
 Tsagris M. (2015). Regression analysis with compositional data containing zero values.
